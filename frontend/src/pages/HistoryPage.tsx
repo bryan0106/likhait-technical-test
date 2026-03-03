@@ -8,11 +8,13 @@ import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
 import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
+import { CategoryForm } from "../components/CategoryFrom";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -137,6 +139,11 @@ const HistoryPage: React.FC = () => {
     fontSize: "18px",
     color: COLORS.secondary.s08,
   };
+  const rightHeaderStyle: React.CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+  };
 
   return (
     <div style={pageStyle}>
@@ -148,9 +155,16 @@ const HistoryPage: React.FC = () => {
             onYearChange={handleYearChange}
           />
         </div>
+        <div style={rightHeaderStyle}>
         <Button variant="primary" onClick={() => setIsModalOpen(true)}>
           Add Expense
         </Button>
+        <Button variant="primary" onClick={() => setIsCategoryModalOpen(true)}>
+          Categories
+        </Button>
+        </div>
+
+
       </div>
 
       <MonthNavigation
@@ -188,6 +202,14 @@ const HistoryPage: React.FC = () => {
           onSubmit={handleAddExpense}
           onCancel={() => setIsModalOpen(false)}
         />
+      </Modal>
+
+      <Modal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+        title="Manage Categories"
+      >
+        <CategoryForm />
       </Modal>
     </div>
   );

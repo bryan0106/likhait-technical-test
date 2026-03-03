@@ -7,6 +7,7 @@ import { COLORS } from "../constants/colors";
 
 interface SelectBoxProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
+  children?: React.ReactNode;
   error?: string;
   fullWidth?: boolean;
   options: Array<{ value: string; label: string }>;
@@ -14,6 +15,7 @@ interface SelectBoxProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 
 export function SelectBox({
   label,
+  children,
   error,
   fullWidth = false,
   options,
@@ -42,6 +44,13 @@ export function SelectBox({
     backgroundColor: COLORS.background.main,
     color: COLORS.text.primary,
     cursor: "pointer",
+    width: "100%",
+  };
+  const selectBoxStyle: React.CSSProperties = {
+    display: "flex",
+    flexDirection: "row",
+    width: "100%",
+    gap: "0.5rem",
   };
 
   const errorStyle: React.CSSProperties = {
@@ -51,8 +60,9 @@ export function SelectBox({
   };
 
   return (
-    <div style={containerStyle}>
+    <div style={containerStyle  }>
       {label && <label style={labelStyle}>{label}</label>}
+      <div style={selectBoxStyle}>
       <select style={selectStyle} {...props}>
         <option value="">Select...</option>
         {options.map((option) => (
@@ -62,6 +72,10 @@ export function SelectBox({
         ))}
       </select>
       {error && <span style={errorStyle}>{error}</span>}
+
+{children}
+</div>
+     
     </div>
   );
 }

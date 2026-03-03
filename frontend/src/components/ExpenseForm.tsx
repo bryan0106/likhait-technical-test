@@ -2,11 +2,13 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
-import { TextField, SelectBox, Button } from "../vibes";
+import { TextField, SelectBox, Button, Modal } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { useCategoryForm } from "../hooks/useCategoryForm";
+import { createCategory, fetchCategories } from "../services/api";
+import { getCategoryEmoji } from "../constants/categoryEmojis";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -27,6 +29,36 @@ export function ExpenseForm({
       onSubmit,
     });
 
+  const {
+    formData: categoryFormData,
+    errors: categoryErrors,
+    isSubmitting: isCategorySubmitting,
+    handleChange: handleCategoryChange,
+    handleSubmit: handleSubmitCategoryForm,
+  } = useCategoryForm({
+    onSubmit: async (data) => {
+      await createCategory(data);
+      // Refresh categories so the new one appears in the dropdown
+      try {
+        const categories = await fetchCategories();
+        setCategoryOptions(
+          categories.map((c) => ({
+            value: c.name,
+            label: `${getCategoryEmoji(c.name)} ${c.name}`,
+          })),
+        );
+      } catch (error) {
+        console.error("Failed to reload categories after create", error);
+      }
+      setIsModalOpen(false);
+    },
+  });
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [categoryOptions, setCategoryOptions] = useState<
+    Array<{ value: string; label: string }>
+  >([]);
+
   const formStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
@@ -39,13 +71,27 @@ export function ExpenseForm({
     marginTop: "0.5rem",
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
-  }));
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const categories = await fetchCategories();
+        setCategoryOptions(
+          categories.map((c) => ({
+            value: c.name,
+            label: `${getCategoryEmoji(c.name)} ${c.name}`,
+          })),
+        );
+      } catch (error) {
+        console.error("Failed to load categories", error);
+      }
+    };
+
+    loadCategories();
+  }, []);
 
   return (
-    <form onSubmit={handleSubmit} style={formStyle}>
+    <>
+  <form onSubmit={handleSubmit} style={formStyle}>
       <TextField
         label="Amount"
         type="number"
@@ -71,10 +117,18 @@ export function ExpenseForm({
 
       <SelectBox
         label="Category"
-        options={categoryOptions}
-        value={formData.category}
+        options={ categoryOptions}
+        value={ formData.category}
         onChange={(e) => handleChange("category", e.target.value)}
         error={errors.category}
+        children={
+          <Button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+          >
+            +
+          </Button>
+        }
         fullWidth
         required
       />
@@ -110,5 +164,42 @@ export function ExpenseForm({
         )}
       </div>
     </form>
+
+
+<Modal
+  isOpen={isModalOpen}
+  onClose={() => setIsModalOpen(false)}
+  title="Add New Category"
+>
+  <form onSubmit={handleSubmitCategoryForm} style={formStyle}>
+    <TextField
+      label="Category Name"
+      type="text"
+      placeholder="Enter category name"
+      value={categoryFormData.name}
+      onChange={(e) => handleCategoryChange("name", e.target.value)}
+      error={categoryErrors.name}
+      fullWidth
+    />
+    <div style={buttonGroupStyle}>
+      <Button
+        type="submit"
+        variant="primary"
+        fullWidth
+        disabled={isCategorySubmitting}
+      >
+        {isCategorySubmitting ? "Adding..." : "Add Category"}
+      </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={() => setIsModalOpen(false)}
+      >
+        Cancel
+      </Button>
+    </div>
+  </form>
+</Modal>
+  </>
   );
 }
