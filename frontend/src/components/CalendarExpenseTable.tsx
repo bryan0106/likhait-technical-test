@@ -130,7 +130,13 @@ export function CalendarExpenseTable({
           </tr>
         </thead>
         <tbody>
-          {currentExpenses.map((expense) => (
+          {currentExpenses
+          // TASK-001: add sort by date descending frontend solution
+          .sort((a, b) => {
+            const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime(); 
+            return dateDiff !== 0 ? dateDiff : b.id - a.id;
+             })
+          .map((expense) => (
             <tr key={expense.id}>
               <td style={tdStyle}>{formatDate(new Date(expense.date))}</td>
               <td style={tdStyle}>{expense.description}</td>
