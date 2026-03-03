@@ -133,15 +133,20 @@ export function ExpenseForm({
         required
       />
 
-      <TextField
-        label="Date"
-        type="date"
-        value={formData.date}
-        onChange={(e) => handleChange("date", e.target.value)}
-        error={errors.date}
-        fullWidth
-        required
-      />
+<TextField
+  label="Date"
+  type="date"
+  value={formData.date}
+  onChange={(e) => handleChange("date", e.target.value)}
+  error={errors.date}
+  fullWidth
+  required
+  // Add props to the input element for date picker maximum date
+  inputProps={{
+    max: new Date().toISOString().split("T")[0]
+  }}
+
+/>
 
       <div style={buttonGroupStyle}>
         <Button

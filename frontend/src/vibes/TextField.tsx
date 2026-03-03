@@ -9,12 +9,14 @@ interface TextFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   fullWidth?: boolean;
+  inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
 }
 
 export function TextField({
   label,
   error,
   fullWidth = false,
+  inputProps,
   ...props
 }: TextFieldProps) {
   const containerStyle: React.CSSProperties = {
@@ -50,7 +52,7 @@ export function TextField({
   return (
     <div style={containerStyle}>
       {label && <label style={labelStyle}>{label}</label>}
-      <input style={inputStyle} {...props} />
+      <input style={inputStyle} {...props} {...inputProps} />
       {error && <span style={errorStyle}>{error}</span>}
     </div>
   );
