@@ -10,6 +10,7 @@ import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
 import { deleteExpense, updateExpense } from "../services/api";
+import { useMediaQuery, MOBILE_BREAKPOINT } from "../hooks/useMediaQuery";
 
 interface CalendarExpenseTableProps {
   expenses: Expense[];
@@ -22,6 +23,7 @@ export function CalendarExpenseTable({
   expenses,
   onExpenseUpdated,
 }: CalendarExpenseTableProps) {
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
   const [currentPage, setCurrentPage] = useState(1);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -69,13 +71,20 @@ export function CalendarExpenseTable({
     }
   };
 
+  const tableWrapperStyle: React.CSSProperties = {
+    width: "100%",
+    overflowX: "auto",
+    overflowY: "hidden",
+    WebkitOverflowScrolling: "touch",
+    borderRadius: "0.5rem",
+    border: `1px solid ${COLORS.border}`,
+  };
+
   const tableStyle: React.CSSProperties = {
     width: "100%",
+    minWidth: isMobile ? 560 : undefined,
     borderCollapse: "collapse",
     backgroundColor: COLORS.background.main,
-    borderRadius: "0.5rem",
-    overflow: "hidden",
-    border: `1px solid ${COLORS.border}`,
   };
 
   const theadStyle: React.CSSProperties = {
@@ -83,17 +92,20 @@ export function CalendarExpenseTable({
   };
 
   const thStyle: React.CSSProperties = {
-    padding: "0.75rem",
+    padding: isMobile ? "0.5rem 0.5rem" : "0.75rem",
     textAlign: "left",
     fontWeight: 600,
+    fontSize: isMobile ? "0.875rem" : "1rem",
     color: COLORS.text.primary,
     borderBottom: `2px solid ${COLORS.border}`,
+    whiteSpace: "nowrap",
   };
 
   const tdStyle: React.CSSProperties = {
-    padding: "0.75rem",
+    padding: isMobile ? "0.5rem 0.5rem" : "0.75rem",
     borderBottom: `1px solid ${COLORS.border}`,
     color: COLORS.text.primary,
+    fontSize: isMobile ? "0.875rem" : "1rem",
   };
 
   const emptyStyle: React.CSSProperties = {
@@ -105,11 +117,13 @@ export function CalendarExpenseTable({
   const actionButtonsStyle: React.CSSProperties = {
     display: "flex",
     gap: "0.5rem",
+    flexWrap: "nowrap",
+    justifyContent: isMobile ? "flex-start" : undefined,
   };
 
   if (expenses.length === 0) {
     return (
-      <div style={tableStyle}>
+      <div style={{ ...tableWrapperStyle, border: "none" }}>
         <div style={emptyStyle}>
           No expenses found. Add your first expense to get started!
         </div>
@@ -119,6 +133,7 @@ export function CalendarExpenseTable({
 
   return (
     <>
+      <div style={tableWrapperStyle}>
       <table style={tableStyle}>
         <thead style={theadStyle}>
           <tr>
@@ -177,6 +192,7 @@ export function CalendarExpenseTable({
           ))}
         </tbody>
       </table>
+      </div>
 
       <Pagination
         currentPage={currentPage}

@@ -1,5 +1,6 @@
 import React from "react";
 import { COLORS } from "../constants/colors";
+import { useMediaQuery, MOBILE_BREAKPOINT } from "../hooks/useMediaQuery";
 
 interface YearNavigationProps {
   currentYear: number;
@@ -10,7 +11,9 @@ export function YearNavigation({
   currentYear,
   onYearChange,
 }: YearNavigationProps) {
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
   const containerStyle: React.CSSProperties = {
+    width: isMobile ? "100%" : "auto",
     display: "flex",
     alignItems: "center",
     gap: "16px",

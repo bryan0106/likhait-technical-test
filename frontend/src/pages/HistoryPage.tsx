@@ -9,13 +9,15 @@ import { ExpenseForm } from "../components/ExpenseForm";
 import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
 import { CategoryForm } from "../components/CategoryFrom";
+import { useMediaQuery, MOBILE_BREAKPOINT } from "../hooks/useMediaQuery";
+import { clamp } from "three/src/math/MathUtils.js";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
     const params = new URLSearchParams(window.location.search);
@@ -105,13 +107,17 @@ const HistoryPage: React.FC = () => {
   const totalCount = categories.reduce((sum, cat) => sum + cat.count, 0);
 
   const pageStyle: React.CSSProperties = {
-    padding: "48px 64px",
+    width: isMobile ? "100%" : "auto",
+    padding: isMobile ? "24px 16px" : "48px 64px",
     minHeight: "100vh",
     background: COLORS.secondary.s01,
+    boxSizing: "border-box",
   };
 
   const headerStyle: React.CSSProperties = {
+    width: isMobile ? "100%" : "auto",
     display: "flex",
+    flexDirection: isMobile ? "column" : "row",
     alignItems: "center",
     gap: "24px",
     justifyContent: "space-between",
@@ -119,12 +125,13 @@ const HistoryPage: React.FC = () => {
 
   const leftHeaderStyle: React.CSSProperties = {
     display: "flex",
+    flexDirection: isMobile ? "column" : "row",
     alignItems: "center",
     gap: "24px",
   };
 
   const titleStyle: React.CSSProperties = {
-    fontSize: "40px",
+    fontSize: isMobile ? "24px" : "40px",
     fontWeight: 700,
     color: COLORS.secondary.s10,
     margin: 0,
@@ -135,7 +142,7 @@ const HistoryPage: React.FC = () => {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    padding: "48px",
+    padding: isMobile ? "24px 16px" : "48px",
     fontSize: "18px",
     color: COLORS.secondary.s08,
   };
@@ -183,7 +190,7 @@ const HistoryPage: React.FC = () => {
               total={total}
               totalCount={totalCount}
             />
-            <div style={{ marginTop: "32px" }}>
+            <div style={{ marginTop: isMobile ? "16px" : "32px" }}>
               <CalendarExpenseTable
                 expenses={expenses}
                 onExpenseUpdated={fetchExpenses}

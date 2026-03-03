@@ -4,6 +4,7 @@
 
 import React from "react";
 import { COLORS } from "../constants/colors";
+import { useMediaQuery, MOBILE_BREAKPOINT } from "../hooks/useMediaQuery";
 
 interface MonthNavigationProps {
   currentMonth: number;
@@ -31,6 +32,7 @@ export function MonthNavigation({
   currentYear,
   onMonthChange,
 }: MonthNavigationProps) {
+  const isMobile = useMediaQuery(MOBILE_BREAKPOINT);
   const handlePreviousMonth = () => {
     if (currentMonth === 1) {
       onMonthChange(12, currentYear - 1);
@@ -52,6 +54,7 @@ export function MonthNavigation({
     alignItems: "center",
     gap: "16px",
     padding: "16px 0",
+    overflowX: isMobile ? "auto" : "hidden",
   };
 
   const containerStyle: React.CSSProperties = {
