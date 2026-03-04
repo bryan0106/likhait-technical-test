@@ -9,6 +9,7 @@ import { useExpenseForm } from "../hooks/useExpenseForm";
 import { useCategoryForm } from "../hooks/useCategoryForm";
 import { createCategory, fetchCategories } from "../services/api";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
+import { useCategories } from "../hooks/useCategories";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -23,12 +24,13 @@ export function ExpenseForm({
   onCancel,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
+
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
       initialData,
       onSubmit,
     });
-
+  const { refreshCategories } = useCategories();
   const {
     formData: categoryFormData,
     errors: categoryErrors,
@@ -36,6 +38,8 @@ export function ExpenseForm({
     handleChange: handleCategoryChange,
     handleSubmit: handleSubmitCategoryForm,
   } = useCategoryForm({
+    
+    
     onSubmit: async (data) => {
       await createCategory(data);
       // Refresh categories so the new one appears in the dropdown
@@ -53,7 +57,6 @@ export function ExpenseForm({
       setIsModalOpen(false);
     },
   });
-
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [categoryOptions, setCategoryOptions] = useState<
     Array<{ value: string; label: string }>
@@ -70,23 +73,27 @@ export function ExpenseForm({
     gap: "0.5rem",
     marginTop: "0.5rem",
   };
+  const errorStyle: React.CSSProperties = {
+    color: "red",
+    fontSize: "0.875rem",
+  };
 
+  const mapCategoriesToOptions = (
+    categories: Array<{ id?: number; name: string }>,
+  ) =>
+    categories.map((c) => ({
+      value: c.name,
+      label: `${getCategoryEmoji(c.name)} ${c.name}`,
+    }));
+
+    const categories = JSON.parse(sessionStorage.getItem("categories") || "[]");
+ 
   useEffect(() => {
-    const loadCategories = async () => {
-      try {
-        const categories = await fetchCategories();
-        setCategoryOptions(
-          categories.map((c) => ({
-            value: c.name,
-            label: `${getCategoryEmoji(c.name)} ${c.name}`,
-          })),
-        );
-      } catch (error) {
-        console.error("Failed to load categories", error);
-      }
-    };
-
-    loadCategories();
+    if (categories.length > 0) {
+      setCategoryOptions(mapCategoriesToOptions(categories as Array<{ id?: number; name: string }>));
+    } else {
+      refreshCategories();
+    }
   }, []);
 
   return (
@@ -141,7 +148,7 @@ export function ExpenseForm({
   error={errors.date}
   fullWidth
   required
-  // Add props to the input element for date picker maximum date
+  // Add props to the input element for date picker maximum date = today
   inputProps={{
     max: new Date().toISOString().split("T")[0]
   }}

@@ -30,6 +30,7 @@ export function useCategoryForm({ onSubmit }: UseCategoryFormProps) {
       setErrors({});
     } catch (error) {
       console.error("Form submission error:", error);
+      setErrors({ name: "Failed to add Duplicate category" });
     } finally {
       setIsSubmitting(false);
     }

@@ -1,38 +1,23 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { CategoryFormData } from "../types";
-import {
-  fetchCategories,
-  createCategory,
-  deleteCategory,
-} from "../services/api";
+import { createCategory, deleteCategory } from "../services/api";
 import { TextField, Button } from "../vibes";
 import { EXPENSE_CATEGORIES, ExpenseCategory } from "../constants/categories";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
-
-interface Category {
-  id: number;
-  name: string;
-}
+import { useCategories } from "../hooks/useCategories";
 
 export const CategoryForm: React.FC = () => {
-  const [categories, setCategories] = useState<Category[]>([]);
+  const {
+    categories,
+    error: categoriesError,
+    refreshCategories,
+  } = useCategories();
   const [formData, setFormData] = useState<CategoryFormData>({ name: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const errorToShow = error ?? categoriesError;
+const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    loadCategories();
-  }, []);
-
-  const loadCategories = async () => {
-    try {
-      const data = await fetchCategories();
-      setCategories(data);
-    } catch (err) {
-      console.error("Failed to load categories", err);
-      setError("Failed to load categories");
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,10 +28,10 @@ export const CategoryForm: React.FC = () => {
     try {
       await createCategory(formData);
       setFormData({ name: "" });
-      await loadCategories();
+      await refreshCategories();
     } catch (err: any) {
       console.error("Failed to create category", err);
-      setError(err?.message || "Failed to create category");
+      setError(err?.message || "Failed to create category Duplicate category");
     } finally {
       setIsSubmitting(false);
     }
@@ -57,11 +42,15 @@ export const CategoryForm: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
+    setIsLoading(true);
     try {
       await deleteCategory(id);
-      await loadCategories();
+      await refreshCategories();
+      setIsLoading(false);
     } catch (err) {
       console.error("Failed to delete category", err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -102,7 +91,7 @@ export const CategoryForm: React.FC = () => {
           onChange={(e) => handleChange(e.target.value)}
           fullWidth
         />
-        {error && <div style={errorStyle}>{error}</div>}
+        {errorToShow && <div style={errorStyle}>{errorToShow}</div>}
         <div style={{ marginTop: "0.75rem" }}>
           <Button type="submit" variant="primary" disabled={isSubmitting}>
             {isSubmitting ? "Adding..." : "Add Category"}
@@ -133,8 +122,9 @@ export const CategoryForm: React.FC = () => {
                     variant="secondary"
                     size="small"
                     onClick={() => handleDelete(category.id)}
+                    disabled={ isLoading}
                   >
-                    Delete
+                    {isLoading ? "Deleting..." : "Delete"}
                   </Button>
                 )}
               </td>

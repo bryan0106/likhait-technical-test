@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { getExpenses, createExpense } from "../services/api";
 import { Expense, ExpenseFormData } from "../types";
 import YearNavigation from "../components/YearNavigation";
@@ -10,7 +10,8 @@ import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
 import { CategoryForm } from "../components/CategoryFrom";
 import { useMediaQuery, MOBILE_BREAKPOINT } from "../hooks/useMediaQuery";
-import { clamp } from "three/src/math/MathUtils.js";
+import { useCategories } from "../hooks/useCategories";
+
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -43,17 +44,20 @@ const HistoryPage: React.FC = () => {
     const newURL = `${window.location.pathname}?${params.toString()}`;
     window.history.pushState({}, "", newURL);
   };
-
+  const { refreshCategories } = useCategories();
   // Initialize URL params if not present
   useEffect(() => {
     updateURL(selectedYear, selectedMonth);
+    if (categories.length === 0) {
+      refreshCategories();
+    }
   }, []);
 
   useEffect(() => {
     fetchExpenses();
   }, [selectedYear, selectedMonth]);
 
-  const fetchExpenses = async () => {
+  const fetchExpenses = useCallback(async () => {
     try {
       setLoading(true);
       const data = await getExpenses(selectedYear, selectedMonth);
@@ -63,7 +67,7 @@ const HistoryPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedYear, selectedMonth]);
 
   const handleYearChange = (year: number) => {
     setSelectedYear(year);
