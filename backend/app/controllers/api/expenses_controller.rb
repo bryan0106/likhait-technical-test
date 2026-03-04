@@ -1,7 +1,7 @@
 class Api::ExpensesController < ApplicationController
   def index
     # TASK-001: update sort by date descending backend solution
-    expenses = Expense.includes(:category).order( created_at: :desc)
+    expenses = Expense.includes(:category).order(date: :desc)
 
     if params[:year].present? && params[:month].present?
       year = params[:year].to_i
@@ -9,8 +9,8 @@ class Api::ExpensesController < ApplicationController
 
       start_date = Date.new(year, month, 1)
       end_date = start_date.end_of_month
-
-      expenses = expenses.where(created_at: start_date..end_date)
+      # TASK-001: update where clause by date start and end date
+      expenses = expenses.where(date: start_date..end_date)
     end
 
     render json: expenses.map { |expense| format_expense(expense) }

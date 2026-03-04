@@ -146,7 +146,8 @@ export function CalendarExpenseTable({
         </thead>
         <tbody>
           {currentExpenses
-          // TASK-001: add sort by date descending frontend solution
+          // TASK-001: add sort by date descending frontend solution 
+          // adding const differ for better sorting if same date the sort will be base on ID last created
           .sort((a, b) => {
             const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime(); 
             return dateDiff !== 0 ? dateDiff : b.id - a.id;
