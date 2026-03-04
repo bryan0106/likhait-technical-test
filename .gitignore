@@ -4,8 +4,10 @@
 # or operating system, you probably want to add a global ignore instead:
 #   git config --global core.excludesfile '~/.gitignore_global'
 
-# Ignore bundler config.
+# Ignore bundler config and installed gems (do not push vendor/bundle)
 /.bundle
+/backend/vendor/bundle
+/backend/vendor/cache
 
 # Ignore all logfiles and tempfiles.
 /backend/log/*
@@ -32,8 +34,12 @@
 /frontend/node_modules
 /frontend/dist
 
-# Environment variables
+# Environment variables (never push secrets)
 .env
+.env.*
+!.env.example
+/backend/.env
+/frontend/.env
 .env.local
 .env.development.local
 .env.test.local
@@ -51,7 +57,7 @@
 .DS_Store
 Thumbs.db
 
-# Docker
+# Docker (keep docker-compose.yml in repo so others can run the app)
 docker-compose.override.yml
 
 # Logs
