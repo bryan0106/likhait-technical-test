@@ -62,6 +62,8 @@ export function YearNavigation({
       <button
         style={buttonStyle}
         onClick={() => onYearChange(currentYear + 1)}
+        // disable button if current year is greater than or equal to current year
+        disabled={currentYear >= new Date().getFullYear()}
         onMouseEnter={(e) => {
           e.currentTarget.style.background = COLORS.secondary.s02;
           e.currentTarget.style.borderColor = COLORS.secondary.s05;

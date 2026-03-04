@@ -54,6 +54,19 @@ const HistoryPage: React.FC = () => {
   }, [selectedYear, selectedMonth]);
 
   const fetchExpenses = async () => {
+    // optimise call api if the date is future or greater than current month
+    const now = new Date();
+    const currentMonthFirstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const selectedMonthFirstDay = new Date(
+      selectedYear,
+      selectedMonth - 1,
+      1,
+    );
+    if (selectedMonthFirstDay > currentMonthFirstDay) {
+      setExpenses([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const data = await getExpenses(selectedYear, selectedMonth);
